@@ -1,0 +1,71 @@
+Test Cases - [Purpose / Input / Steps / Expected Result / Actual Result]
+
+1. Valid Registration
+Purpose: Verify normal registration flow with all valid inputs
+Input: username="testuser", full_name="Test User", email="test@example.com", age=25, bio="This is a test bio"
+Steps: Navigate to site -> open /register -> fill all fields with valid data -> submit form
+Expected Result: Redirected to home page, view successful registration message, new user appears in list
+Actual Result: As per expected - registration succeeded, redirected to home page, user appears in list 
+
+2. Duplicate Username / Duplicate Email
+Purpose: Test server-side uniqueness constraints for username and email
+Input: Register with username="jdoe" (already exists) OR email="existing@example.com" (already exists)
+Steps: Navigate to /register -> fill form with duplicate username or email -> submit
+Expected Result: Flash error message "Error: username or email already exists." No duplicate row inserted, form remains on registration page
+Actual Result: As per expected - would not let me register user with duplicate email, error message displayed 
+
+3. Invalid Email Format
+Purpose: Test email format validation
+Input: email="not-an-email" (invalid format)
+Steps: Navigate to /register -> enter invalid email format -> submit form
+Expected Result: Form validation error shown under Email field (e.g., "Invalid email address.") No redirect, form remains on registration page
+Actual Result: As per expected - got an invalid email address message, form validation error displayed 
+
+4. Edge Case: Age = 0
+Purpose: Ensure age=0 is stored correctly (not coerced to NULL)
+Input: username="babyuser", full_name="Baby User", email="baby@example.com", age=0, bio="Newborn"
+Steps: Navigate to /register -> enter age=0 -> submit -> view profile
+Expected Result: Registration succeeds, profile page displays "Age: 0" (not blank or dash)
+Actual Result: BUG FOUND - Profile page displays a dash (—) instead of "Age: 0". Age=0 is being stored as NULL instead of 0. 
+
+5. Edge Case: Empty Age Field
+Purpose: Test handling of empty/optional age field
+Input: username="noage", full_name="No Age User", email="noage@example.com", age="" (empty), bio="Test"
+Steps: Navigate to /register -> leave age field empty -> submit -> view profile
+Expected Result: Registration succeeds, profile page displays "Age: —" or blank (indicating NULL)
+Actual Result: BUG FOUND - Error message displayed: "Not a valid integer value. Number must be between 0 and 120." Empty age field is not being handled correctly - should accept empty/optional age. 
+
+6. Minimum Length Validation - Username Too Short
+Purpose: Test minimum length constraint for username (min=3 characters)
+Input: username="ab" (2 characters), full_name="Test User", email="test@example.com", age=25
+Steps: Navigate to /register -> enter username with less than 3 characters -> submit
+Expected Result: Form validation error shown under Username field (e.g., "Field must be between 3 and 30 characters long.") No redirect
+Actual Result: As per expected - Error message: "Please lengthen this test to 3 characters or more (you are currently using 2 characters)." Form validation error displayed, no redirect. 
+
+7. Minimum Length Validation - Full Name Too Short
+Purpose: Test minimum length constraint for full_name (min=2 characters)
+Input: username="validuser", full_name="A" (1 character), email="test@example.com", age=25
+Steps: Navigate to /register -> enter full_name with less than 2 characters -> submit
+Expected Result: Form validation error shown under Full name field (e.g., "Field must be between 2 and 100 characters long.") No redirect
+Actual Result: As per expected - Error message: "Please lengthen this test to 2 characters or more (you are currently using 1 characters)." Form validation error displayed, no redirect. 
+
+8. Maximum Age Boundary
+Purpose: Test maximum age validation (max=120)
+Input: username="olduser", full_name="Very Old Person", email="old@example.com", age=120, bio="Centenarian"
+Steps: Navigate to /register -> enter age=120 -> submit -> view profile
+Expected Result: Registration succeeds, profile page displays "Age: 120"
+Actual Result: As per expected - Registration succeeded, age=120 stored and displayed correctly 
+
+9. Update User Profile - Preload and Save
+Purpose: Verify update form preloads existing data and saves changes correctly
+Input: Existing user_id, updated values: username="updateduser", full_name="Updated Name", email="updated@example.com", age=30, bio="Updated bio text"
+Steps: Navigate to /update/<user_id> -> verify form is pre-filled with current data -> modify values -> submit
+Expected Result: Form displays current user data on GET request, after submit user is updated successfully, redirected to profile page showing new values, flash message "User updated successfully."
+Actual Result: As per expected - Form preloaded with user data, update succeeded, displayed "User updated successfully" message 
+
+10. Profile View - Invalid User ID
+Purpose: Test error handling for non-existent user ID in profile route
+Input: user_id=99999 (does not exist)
+Steps: Navigate to /profile/99999
+Expected Result: Flash error message "User not found", redirected to home page (index)
+Actual Result: As per expected - Flash error message "User not found" displayed, redirected to home page
